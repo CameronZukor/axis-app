@@ -1,0 +1,9 @@
+{
+  "name": "axis-recruitment-ai",
+  "version": "1.0.0",
+  "description": "AXIS — recruitment AI prototype with serverless backend",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  }
+}

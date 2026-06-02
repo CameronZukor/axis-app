@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AXIS — Recruitment AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Archivo:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#1C2128;
+  --bg2:#232A33;
+  --bg3:#2C343F;
+  --surface:#262E38;
+  --surface2:#2F3845;
+  --border:#3A434F;
+  --border2:#4A5563;
+  --text:#F2F5F9;
+  --text2:#C4CCD6;
+  --muted:#8B95A3;
+  --muted2:#646E7C;
+  --accent:#3D5BFF;
+  --accent-hover:#5470FF;
+  --accent-soft:#2A3357;
+  --accent-glow:rgba(61,91,255,0.30);
+  --green:#28C088;
+  --green-soft:#1E3A33;
+  --amber:#E0A93B;
+  --amber-soft:#3A3220;
+  --red:#F0555B;
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.20),0 1px 3px rgba(0,0,0,0.24);
+  --shadow-md:0 6px 18px rgba(0,0,0,0.28),0 2px 6px rgba(0,0,0,0.22);
+  --shadow-lg:0 20px 50px rgba(0,0,0,0.40),0 8px 16px rgba(0,0,0,0.28);
+  --display:'Archivo',sans-serif;
+  --body:'Space Grotesk',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--body);font-size:14px;line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+.screen{display:none;min-height:100vh;position:relative}
+.screen.active{display:flex}
+
+/* ═══════════════════════════════
+   ONBOARDING — two column: robot left (sticky), chat right
+═══════════════════════════════ */
+#screen-onboarding{flex-direction:row;background:var(--bg)}
+#screen-onboarding::before{content:'';position:fixed;inset:0;left:400px;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:44px 44px;opacity:0.4;pointer-events:none}
+
+/* ROBOT PANEL — sticky left */
+.robot-panel{width:400px;flex-shrink:0;background:radial-gradient(120% 80% at 50% 30%,#28324A 0%,#1A1F2A 60%,#14181F 100%);border-right:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;position:sticky;top:0;height:100vh;padding:2rem;overflow:hidden}
+.robot-panel::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(61,91,255,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(61,91,255,0.08) 1px,transparent 1px);background-size:34px 34px;pointer-events:none;mask-image:radial-gradient(circle at 50% 40%,#000 30%,transparent 80%)}
+.robot-panel::after{content:'';position:absolute;top:-10%;left:0;width:100%;height:70%;background:radial-gradient(circle at 50% 35%,var(--accent-glow) 0%,transparent 60%);opacity:0.9;pointer-events:none}
+.robot-panel-inner{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:1.5rem;width:100%}
+
+.robot-brand{position:absolute;top:0;left:0;display:flex;align-items:center;gap:9px}
+.robot-brand-logo{font-family:var(--display);font-weight:900;font-size:1.15rem;letter-spacing:-0.03em;color:var(--text);text-transform:uppercase}
+.robot-brand-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+
+.robot-stage-v3{position:relative;width:200px;height:230px;display:flex;align-items:center;justify-content:center}
+.robot-float{animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+#robot-svg{width:190px;height:215px;overflow:visible;filter:drop-shadow(0 12px 24px rgba(91,75,255,0.15))}
+
+.robot-name-tag{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:#fff;background:var(--accent);border:1px solid var(--accent);padding:7px 18px;border-radius:6px;box-shadow:0 6px 18px var(--accent-glow);opacity:0;transform:translateY(8px);transition:all 0.5s cubic-bezier(0.34,1.56,0.64,1)}
+.robot-name-tag.visible{opacity:1;transform:translateY(0)}
+
+.robot-status-line{display:flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text2);letter-spacing:0.04em}
+.robot-status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px var(--green-soft);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* build progress under robot */
+.robot-build-track{width:190px;display:flex;flex-direction:column;gap:4px;margin-top:0.5rem}
+.build-step{display:flex;align-items:center;gap:9px;font-size:11px;color:var(--muted);transition:all 0.2s;padding:7px 9px;border-radius:8px;border:1px solid transparent}
+.build-step.done{color:var(--text2)}
+.build-step.clickable{cursor:pointer}
+.build-step.clickable:hover{background:rgba(61,91,255,0.12);border-color:var(--accent);box-shadow:var(--shadow-sm)}
+.build-step.current{background:rgba(61,91,255,0.15);border-color:var(--accent)}
+.build-step.current .build-check{border-color:var(--accent)}
+.build-step .edit-hint{margin-left:auto;font-size:9px;color:var(--muted2);opacity:0;transition:opacity 0.2s}
+.build-step.clickable:hover .edit-hint{opacity:1}
+.build-check{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;transition:all 0.3s}
+.build-step.done .build-check{background:var(--green);border-color:var(--green);color:#fff}
+.build-step:not(.done) .build-check{color:transparent}
+
+/* CENTRE-STAGE ROBOT MOMENT */
+.stage-overlay{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.75rem;background:rgba(20,24,31,0.82);backdrop-filter:blur(12px);opacity:0;pointer-events:none;transition:opacity 0.5s}
+.stage-overlay.active{opacity:1;pointer-events:all}
+.stage-robot-wrap{animation:float 4s ease-in-out infinite;transform:scale(0.6);opacity:0;transition:all 0.7s cubic-bezier(0.34,1.56,0.64,1)}
+.stage-overlay.active .stage-robot-wrap{transform:scale(1);opacity:1}
+#stage-robot-svg{filter:drop-shadow(0 20px 40px rgba(91,75,255,0.22))}
+.stage-speech{max-width:540px;text-align:center;font-size:1.4rem;font-weight:500;line-height:1.5;color:var(--text);padding:0 2rem;min-height:80px;opacity:0;transform:translateY(10px);transition:all 0.5s 0.4s;letter-spacing:-0.015em}
+.stage-overlay.active .stage-speech{opacity:1;transform:translateY(0)}
+.stage-speech strong{color:var(--accent);font-weight:700}
+.stage-speech .cur{height:18px}
+
+/* FREE-FORM extra row */
+.extra-input-row{display:flex;gap:8px;align-items:center;margin-top:2px}
+.extra-toggle{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer;padding:6px 0;transition:color 0.15s;user-select:none}
+.extra-toggle:hover{color:var(--accent)}
+.extra-toggle-icon{font-size:13px}
+.extra-input-wrap{display:none;gap:8px;width:100%}
+.extra-input-wrap.open{display:flex}
+.extra-input{flex:1;background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:10px 14px;font-family:var(--body);font-size:13px;color:var(--text);outline:none;resize:none;min-height:42px;transition:all 0.2s}
+.extra-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.extra-send{width:42px;height:42px;background:var(--accent);border:none;border-radius:10px;color:#fff;font-size:15px;cursor:pointer;flex-shrink:0;transition:all 0.2s}
+.extra-send:hover{background:var(--accent-hover)}
+
+/* CHAT PANEL — right */
+.chat-panel{flex:1;display:flex;flex-direction:column;height:100vh;max-width:760px;margin:0 auto}
+.chat-messages{flex:1;display:flex;flex-direction:column;gap:1.1rem;padding:2.5rem 2.5rem 1rem;overflow-y:auto}
+.chat-messages::-webkit-scrollbar{width:8px}
+.chat-messages::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+
+.msg{display:flex;gap:11px;animation:msgIn 0.4s cubic-bezier(0.16,1,0.3,1) forwards}
+@keyframes msgIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.msg.user{flex-direction:row-reverse}
+.msg-avatar{width:32px;height:32px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.bot-avatar{background:var(--accent);color:#fff;box-shadow:0 2px 8px var(--accent-glow)}
+.user-avatar-msg{background:var(--surface2);color:var(--muted);border:1px solid var(--border)}
+.msg-bubble{max-width:84%;padding:12px 16px;border-radius:14px;font-size:14px;line-height:1.6}
+.bot .msg-bubble{background:var(--surface2);border:1px solid var(--border2);border-radius:14px;border-top-left-radius:3px;box-shadow:var(--shadow-md)}
+.user .msg-bubble{background:var(--accent);color:#fff;border-radius:14px;border-top-right-radius:3px;box-shadow:0 4px 12px var(--accent-glow)}
+.msg-bubble strong{font-weight:600}
+.bot .msg-bubble strong{color:var(--accent)}
+.msg-bubble em{font-style:normal;color:var(--muted)}
+
+.typing-indicator{display:flex;gap:5px;padding:4px 2px}
+.typing-indicator span{width:7px;height:7px;border-radius:50%;background:var(--muted2);animation:typingDot 1.2s ease-in-out infinite}
+.typing-indicator span:nth-child(2){animation-delay:0.15s}
+.typing-indicator span:nth-child(3){animation-delay:0.3s}
+@keyframes typingDot{0%,80%,100%{transform:scale(0.6);opacity:0.3}40%{transform:scale(1);opacity:1}}
+
+/* INPUT AREA */
+.chat-input-area{padding:1rem 2.5rem 2rem;display:flex;flex-direction:column;gap:11px;background:linear-gradient(0deg,var(--bg) 72%,transparent)}
+.quick-replies{display:flex;flex-wrap:wrap;gap:8px}
+.qr-btn{padding:10px 16px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;font-family:var(--body);font-size:13px;font-weight:500;color:var(--text2);cursor:pointer;transition:all 0.15s;box-shadow:var(--shadow-sm)}
+.qr-btn:hover{border-color:var(--accent);color:#fff;background:var(--accent-soft);transform:translateY(-2px);box-shadow:0 6px 18px var(--accent-glow)}
+.qr-btn.selected{border-color:var(--accent);color:#fff;background:var(--accent);box-shadow:0 4px 14px var(--accent-glow)}
+.qr-btn.primary-qr{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 14px var(--accent-glow)}
+.qr-btn.primary-qr:hover{background:var(--accent-hover);color:#fff}
+.qr-btn.skip-qr{background:transparent;border-style:dashed;color:var(--muted)}
+.qr-btn.skip-qr:hover{color:var(--text2);border-color:var(--muted)}
+
+.input-row-chat{display:flex;gap:10px}
+.chat-input{flex:1;background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:13px 16px;font-family:var(--body);font-size:14px;color:var(--text);outline:none;resize:none;min-height:50px;max-height:120px;transition:all 0.2s;box-shadow:var(--shadow-sm)}
+.chat-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.chat-input::placeholder{color:var(--muted2)}
+.send-btn{width:50px;height:50px;background:var(--accent);border:none;border-radius:12px;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;box-shadow:var(--shadow-sm)}
+.send-btn:hover{background:var(--accent-hover);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.send-btn:disabled{opacity:0.4;cursor:not-allowed}
+
+/* UPLOAD ZONE */
+.upload-block{display:flex;flex-direction:column;gap:8px}
+.upload-zone{border:1.5px dashed var(--border2);border-radius:12px;padding:1.5rem;text-align:center;cursor:pointer;transition:all 0.2s;position:relative;background:var(--surface)}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--accent);background:rgba(61,91,255,0.10)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upload-zone-icon{font-size:1.6rem;margin-bottom:8px}
+.upload-zone-text{font-size:13px;color:var(--muted)}
+.upload-zone-text strong{color:var(--text);font-weight:600}
+.uploaded-files{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;justify-content:center}
+.file-pill{display:flex;align-items:center;gap:7px;background:var(--green-soft);border:1px solid rgba(40,192,136,0.35);border-radius:8px;padding:5px 11px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--green)}
+.file-pill-remove{cursor:pointer;opacity:0.6}
+.file-pill-remove:hover{opacity:1}
+.upload-actions{display:flex;gap:8px}
+
+/* ANALYSIS */
+.analysis-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:1.25rem;box-shadow:var(--shadow-sm)}
+.analysis-label{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:9px;display:flex;align-items:center;gap:6px}
+.analysis-text{font-size:13px;color:var(--text2);line-height:1.65}
+.edit-style-area{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:10px;padding:11px 14px;font-family:var(--body);font-size:13px;color:var(--text);outline:none;resize:vertical;min-height:90px;margin-top:11px;transition:border-color 0.2s;line-height:1.6}
+.edit-style-area:focus{border-color:var(--accent)}
+.loading-dots-sm{display:flex;gap:5px;margin-top:8px}
+.loading-dots-sm span{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:typingDot 1.2s ease-in-out infinite}
+.loading-dots-sm span:nth-child(2){animation-delay:0.15s}
+.loading-dots-sm span:nth-child(3){animation-delay:0.3s}
+
+.launch-btn{width:100%;padding:17px;background:var(--accent);border:none;border-radius:10px;font-family:var(--body);font-size:1rem;font-weight:700;letter-spacing:0.02em;color:#fff;cursor:pointer;transition:all 0.3s;box-shadow:0 6px 20px var(--accent-glow);display:flex;align-items:center;justify-content:center;gap:10px}
+.launch-btn:hover{background:var(--accent-hover);transform:translateY(-2px);box-shadow:0 10px 30px var(--accent-glow)}
+
+/* ═══════════════════════════════
+   LAUNCH OVERLAY
+═══════════════════════════════ */
+.launch-overlay{position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 35%,#28324A 0%,#1A1F2A 60%,#14181F 100%);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem;opacity:0;pointer-events:none;transition:opacity 0.4s}
+.launch-overlay.active{opacity:1;pointer-events:all}
+.launch-robot-wrap{animation:float 4s ease-in-out infinite}
+#launch-robot-svg{filter:drop-shadow(0 16px 32px rgba(91,75,255,0.2))}
+.launch-overlay-text{font-family:var(--display);font-size:1.9rem;font-weight:800;letter-spacing:-0.03em;color:var(--text);text-align:center}
+.launch-progress{width:280px;height:4px;background:var(--bg3);border-radius:4px;overflow:hidden}
+.launch-progress-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:4px;width:0;transition:width 2.5s ease}
+.launch-sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text2);letter-spacing:0.06em}
+
+/* ═══════════════════════════════
+   APP
+═══════════════════════════════ */
+#screen-app{flex-direction:column}
+.app-header{background:rgba(28,33,40,0.82);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:0 1.75rem;height:64px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.app-logo-area{display:flex;align-items:center;gap:12px}
+.app-logo{display:flex;align-items:center;gap:9px;font-family:var(--display);font-weight:900;font-size:1.2rem;letter-spacing:-0.03em;text-transform:uppercase;color:var(--text)}
+.app-logo-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+.app-divider{width:1px;height:22px;background:var(--border2)}
+.app-agent-name{font-size:13px;font-weight:600;color:var(--text)}
+.app-agent-sub{font-size:11px;color:var(--muted)}
+.app-header-right{display:flex;align-items:center;gap:12px}
+.header-robot-mini{width:38px;height:42px}
+
+.app-body{display:flex;flex:1;height:calc(100vh - 60px)}
+.sidebar{width:224px;flex-shrink:0;background:var(--surface2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1rem 0}
+.sidebar-section-label{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.16em;text-transform:uppercase;color:var(--muted2);padding:0.5rem 1.5rem 0.4rem;margin-top:6px;font-weight:500}
+.nav-item{display:flex;align-items:center;gap:11px;padding:11px 1.5rem;font-size:13px;font-weight:600;color:var(--text2);cursor:pointer;transition:all 0.15s;border:none;background:none;text-align:left;width:100%;position:relative}
+.nav-item:hover{background:var(--bg2)}
+.nav-item.active{color:#fff;background:rgba(61,91,255,0.16)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--accent);border-radius:0 3px 3px 0}
+.nav-icon{font-size:14px;width:18px;text-align:center}
+
+.sidebar-robot{margin:auto 1rem 0.5rem;padding:1rem;display:flex;flex-direction:column;align-items:center;gap:8px;background:radial-gradient(100% 100% at 50% 0%,#28324A,#222A35);border:1px solid var(--border);border-radius:12px}
+.sidebar-robot-svg{width:64px;height:72px}
+.sidebar-agent-label{font-size:11px;font-weight:600;color:var(--text2);text-align:center}
+.sidebar-agent-status{font-size:9px;font-family:'JetBrains Mono',monospace;color:var(--green);display:flex;align-items:center;gap:5px}
+.sidebar-agent-status::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--green)}
+
+.module-area{flex:1;overflow-y:auto;padding:1.75rem;background:var(--bg);background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:44px 44px}
+.module-panel{display:none;animation:msgIn 0.3s ease}
+.module-panel.active{display:block}
+.module-hdr{margin-bottom:1.25rem;display:flex;align-items:flex-end;justify-content:space-between}
+.module-title{font-family:var(--display);font-size:1.85rem;font-weight:800;letter-spacing:-0.03em;color:var(--text);line-height:1.05}
+.module-sub{font-size:13px;color:var(--muted);margin-top:4px}
+.module-voice-badge{display:flex;align-items:center;gap:7px;font-size:10px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;color:var(--green);background:var(--green-soft);border:1px solid rgba(40,192,136,0.30);padding:7px 13px;border-radius:6px}
+.voice-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(40,192,136,0.20)}
+
+.two-pane{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem;height:calc(100vh - 200px);min-height:440px}
+@media(max-width:900px){.two-pane{grid-template-columns:1fr;height:auto}}
+.pane{background:var(--surface2);border:1px solid var(--border);border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow-md)}
+.pane-hdr{padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:var(--surface)}
+.pane-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.pane-body{padding:16px;flex:1;display:flex;flex-direction:column;gap:11px;overflow-y:auto}
+
+.igroup label{display:block;font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted2);margin-bottom:6px}
+.igroup input,.igroup textarea,.igroup select{width:100%;background:var(--bg2);border:1px solid var(--border2);border-radius:9px;padding:10px 13px;font-family:var(--body);font-size:13px;color:var(--text);outline:none;resize:none;transition:all 0.2s}
+.igroup input:focus,.igroup textarea:focus,.igroup select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.igroup input::placeholder,.igroup textarea::placeholder{color:var(--muted2)}
+.igroup textarea{min-height:80px;line-height:1.55}
+.irow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.irow.s1{grid-template-columns:1fr}
+
+.gen-btn{width:100%;padding:14px;background:var(--accent);border:none;border-radius:9px;font-family:var(--body);font-size:0.95rem;font-weight:600;color:#fff;cursor:pointer;transition:all 0.2s;margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:var(--shadow-sm)}
+.gen-btn:hover:not(:disabled){background:var(--accent-hover);transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.gen-btn:disabled{opacity:0.4;cursor:not-allowed}
+
+.out-placeholder{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;text-align:center;padding:2rem;color:var(--muted2)}
+.out-placeholder-icon{font-size:2.2rem;opacity:0.25}
+.out-placeholder-text{font-size:13px;line-height:1.6}
+.loading-wrap{display:none;align-items:center;justify-content:center;padding:2rem;flex:1}
+.loading-dots{display:flex;gap:7px}
+.loading-dots span{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:typingDot 1.4s ease-in-out infinite}
+.loading-dots span:nth-child(2){animation-delay:0.2s}
+.loading-dots span:nth-child(3){animation-delay:0.4s}
+.out-content{display:none;flex-direction:column;flex:1;overflow:hidden}
+.out-text{flex:1;padding:16px;font-size:13.5px;line-height:1.75;color:var(--text2);white-space:pre-wrap;overflow-y:auto}
+.out-actions{padding:11px 16px;border-top:1px solid var(--border);display:flex;gap:8px;background:var(--bg2)}
+.act-btn{padding:7px 15px;border:1px solid var(--border2);border-radius:8px;background:var(--surface);color:var(--text2);font-family:var(--body);font-size:12px;font-weight:500;cursor:pointer;transition:all 0.15s}
+.act-btn:hover{border-color:var(--accent);color:var(--accent)}
+.act-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.act-btn.primary:hover{background:var(--accent-hover);color:#fff}
+
+.cur{display:inline-block;width:2px;height:13px;background:var(--accent);margin-left:1px;vertical-align:middle;animation:blinkc 0.7s step-end infinite}
+@keyframes blinkc{0%,100%{opacity:1}50%{opacity:0}}
+
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:999;background:var(--text);color:#fff;padding:11px 20px;border-radius:10px;font-size:13px;font-weight:500;transform:translateY(40px);opacity:0;transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none;box-shadow:var(--shadow-lg)}
+.toast.show{transform:translateY(0);opacity:1}
+
+@media(max-width:820px){
+  .robot-panel{display:none}
+  .chat-panel{max-width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ ONBOARDING ═══════════ -->
+<div id="screen-onboarding" class="screen active">
+
+  <!-- ROBOT PANEL (sticky left) -->
+  <aside class="robot-panel">
+    <div class="robot-panel-inner">
+      <div class="robot-brand">
+        <div class="robot-brand-dot"></div>
+        <div class="robot-brand-logo">AXIS</div>
+      </div>
+
+      <div class="robot-stage-v3">
+        <div class="robot-float">
+          <svg id="robot-svg" viewBox="0 0 140 160" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+
+      <div class="robot-name-tag" id="robot-name-tag">Building your agent…</div>
+      <div class="robot-status-line"><div class="robot-status-dot"></div><span id="robot-status">Calibrating</span></div>
+
+      <div class="robot-build-track" id="build-track">
+        <div class="build-step" id="bs-name" data-step="name"><div class="build-check">✓</div><span>Identity</span><span class="edit-hint">edit</span></div>
+        <div class="build-step" id="bs-sector" data-step="sector"><div class="build-check">✓</div><span>Sector &amp; market</span><span class="edit-hint">edit</span></div>
+        <div class="build-step" id="bs-modules" data-step="modules"><div class="build-check">✓</div><span>Modules selected</span><span class="edit-hint">edit</span></div>
+        <div class="build-step" id="bs-style" data-step="style"><div class="build-check">✓</div><span>Voice profile</span></div>
+        <div class="build-step" id="bs-ready" data-step="ready"><div class="build-check">✓</div><span>Ready to launch</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- CHAT PANEL (right) -->
+  <main class="chat-panel">
+    <div class="chat-messages" id="chat-messages"></div>
+    <div class="chat-input-area" id="chat-input-area">
+      <div class="quick-replies" id="quick-replies"></div>
+      <div id="upload-area" style="display:none"></div>
+      <div id="analysis-area" style="display:none"></div>
+      <div class="input-row-chat" id="text-input-row" style="display:none">
+        <textarea class="chat-input" id="chat-text-input" placeholder="Type your answer…" rows="1"></textarea>
+        <button class="send-btn" id="send-btn" onclick="handleTextSend()">↑</button>
+      </div>
+      <div id="extra-block" style="display:none">
+        <div class="extra-toggle" id="extra-toggle" onclick="toggleExtra()"><span class="extra-toggle-icon">＋</span> <span id="extra-toggle-label">Add something extra for your agent</span></div>
+        <div class="extra-input-wrap" id="extra-input-wrap">
+          <textarea class="extra-input" id="extra-input" placeholder="Tell your agent anything else — how you write, your market quirks, preferences…" rows="1"></textarea>
+          <button class="extra-send" onclick="handleExtraSend()">↑</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- LAUNCH OVERLAY -->
+<div class="launch-overlay" id="launch-overlay">
+  <div class="launch-robot-wrap"><svg width="130" height="148" viewBox="0 0 140 160" id="launch-robot-svg"></svg></div>
+  <div class="launch-overlay-text" id="launch-overlay-text">Building your agent…</div>
+  <div class="launch-progress"><div class="launch-progress-bar" id="launch-bar"></div></div>
+  <div class="launch-sub" id="launch-sub-text">Calibrating style profile</div>
+</div>
+
+<!-- CENTRE-STAGE ROBOT MOMENT -->
+<div class="stage-overlay" id="stage-overlay">
+  <div class="stage-robot-wrap"><svg width="160" height="182" viewBox="0 0 140 160" id="stage-robot-svg"></svg></div>
+  <div class="stage-speech" id="stage-speech"></div>
+</div>
+
+<!-- ═══════════ APP ═══════════ -->
+<div id="screen-app" class="screen">
+  <header class="app-header">
+    <div class="app-logo-area">
+      <div class="app-logo"><div class="app-logo-dot"></div>AXIS</div>
+      <div class="app-divider"></div>
+      <div>
+        <div class="app-agent-name" id="app-agent-name">Your Agent</div>
+        <div class="app-agent-sub" id="app-agent-sub">Style profile active</div>
+      </div>
+    </div>
+    <div class="app-header-right">
+      <svg class="header-robot-mini" id="header-robot" viewBox="0 0 140 160" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+  </header>
+
+  <div class="app-body">
+    <nav class="sidebar">
+      <div class="sidebar-section-label">Modules</div>
+      <button class="nav-item active" id="nav-job-advert" onclick="showModule('job-advert',this)"><span class="nav-icon">✦</span> Job Advert</button>
+      <button class="nav-item" id="nav-cv-parser" onclick="showModule('cv-parser',this)"><span class="nav-icon">◈</span> CV Parser</button>
+      <button class="nav-item" id="nav-interview" onclick="showModule('interview',this)"><span class="nav-icon">⟡</span> Interview Summary</button>
+      <button class="nav-item" id="nav-outreach" onclick="showModule('outreach',this)"><span class="nav-icon">→</span> Outreach</button>
+      <button class="nav-item" id="nav-boolean" onclick="showModule('boolean',this)"><span class="nav-icon">⌕</span> Boolean Builder</button>
+
+      <div class="sidebar-robot">
+        <svg class="sidebar-robot-svg" id="sidebar-robot" viewBox="0 0 140 160" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="sidebar-agent-label" id="sidebar-agent-label">Your Agent</div>
+        <div class="sidebar-agent-status">Online</div>
+      </div>
+    </nav>
+
+    <div class="module-area">
+      <!-- JOB ADVERT -->
+      <div class="module-panel active" id="module-job-advert">
+        <div class="module-hdr"><div><div class="module-title">Job Advert Writer</div><div class="module-sub">Fill in role details — your agent writes the advert in your voice</div></div><div class="module-voice-badge"><div class="voice-dot"></div><span id="ja-voice-label">Voice active</span></div></div>
+        <div class="two-pane">
+          <div class="pane"><div class="pane-hdr"><div class="pane-title">Role Details</div></div><div class="pane-body">
+            <div class="irow"><div class="igroup"><label>Job Title</label><input type="text" id="ja-title" placeholder="e.g. Head of Finance"/></div><div class="igroup"><label>Location</label><input type="text" id="ja-location" placeholder="e.g. Auckland / Hybrid"/></div></div>
+            <div class="irow s1"><div class="igroup"><label>Company context (optional)</label><input type="text" id="ja-company" placeholder="e.g. Series B SaaS — or leave blank"/></div></div>
+            <div class="irow s1"><div class="igroup"><label>Key Responsibilities</label><textarea id="ja-resp" placeholder="What will they actually do? Bullet points fine."></textarea></div></div>
+            <div class="irow s1"><div class="igroup"><label>Must-Haves</label><textarea id="ja-must" placeholder="Non-negotiable skills, experience, qualifications." rows="3"></textarea></div></div>
+            <div class="irow"><div class="igroup"><label>Salary Range</label><input type="text" id="ja-salary" placeholder="e.g. $120–140k + bonus"/></div><div class="igroup"><label>Work Pattern</label><select id="ja-pattern"><option>Hybrid</option><option>Remote</option><option>On-site</option></select></div></div>
+            <button class="gen-btn" id="ja-btn" onclick="generateJobAdvert()"><span id="ja-btn-txt">✦ Generate in my voice</span></button>
+          </div></div>
+          <div class="pane"><div class="pane-hdr"><div class="pane-title">Output</div></div>
+            <div class="out-placeholder" id="ja-ph"><div class="out-placeholder-icon">✦</div><div class="out-placeholder-text">Fill in the role details and generate<br>your advert. It'll sound like you.</div></div>
+            <div class="loading-wrap" id="ja-load"><div class="loading-dots"><span></span><span></span><span></span></div></div>
+            <div class="out-content" id="ja-out"><div class="out-text" id="ja-out-text"></div><div class="out-actions"><button class="act-btn" onclick="copyOut('ja-out-text')">Copy</button><button class="act-btn" onclick="generateJobAdvert()">Regenerate</button><button class="act-btn primary" onclick="toast('Saved to library')">Save</button></div></div>
+          </div>
+        </div>
+      </div>
+      <!-- CV PARSER -->
+      <div class="module-panel" id="module-cv-parser">
+        <div class="module-hdr"><div><div class="module-title">CV Parser &amp; Anonymiser</div><div class="module-sub">Paste a raw CV — get a clean, client-ready candidate profile</div></div><div class="module-voice-badge"><div class="voice-dot"></div><span id="cv-voice-label">Voice active</span></div></div>
+        <div class="two-pane">
+          <div class="pane"><div class="pane-hdr"><div class="pane-title">Raw CV</div></div><div class="pane-body">
+            <div class="irow s1" style="flex:1"><div class="igroup" style="flex:1;display:flex;flex-direction:column"><label>Paste CV Text</label><textarea id="cv-raw" style="flex:1;min-height:260px" placeholder="Paste the candidate's full CV here. The AI will structure, anonymise, and reformat it in your style."></textarea></div></div>
+            <div class="irow"><div class="igroup"><label>Target Role</label><input type="text" id="cv-role" placeholder="e.g. CFO"/></div><div class="igroup"><label>Client Sector</label><input type="text" id="cv-sector" placeholder="e.g. Private equity"/></div></div>
+            <button class="gen-btn" onclick="generateCV()">◈ Parse &amp; anonymise</button>
+          </div></div>
+          <div class="pane"><div class="pane-hdr"><div class="pane-title">Candidate Profile</div></div>
+            <div class="out-placeholder" id="cv-ph"><div class="out-placeholder-icon">◈</div><div class="out-placeholder-text">Paste a CV to the left and the AI will<br>structure and anonymise it for you.</div></div>
+            <div class="loading-wrap" id="cv-load"><div class="loading-dots"><span></span><span></span><span></span></div></div>
+            <div class="out-content" id="cv-out"><div class="out-text" id="cv-out-text"></div><div class="out-actions"><button class="act-btn" onclick="copyOut('cv-out-text')">Copy</button><button class="act-btn primary" onclick="toast('Saved to candidate library')">Save to Library</button></div></div>
+          </div>
+        </div>
+      </div>
+      <!-- INTERVIEW -->
+      <div class="module-panel" id="module-interview">
+        <div class="module-hdr"><div><div class="module-title">Interview Summariser</div><div class="module-sub">Raw notes in — polished client summary out</div></div><div class="module-voice-badge"><div class="voice-dot"></div><span id="int-voice-label">Voice active</span></div></div>
+        <div class="two-pane">
+          <div class="pane"><div class="pane-hdr"><div class="pane-title">Interview Notes</div></div><div class="pane-body">
+            <div class="irow"><div class="igroup"><label>Candidate</label><input type="text" id="int-name" placeholder="e.g. Alex M."/></div><div class="igroup"><label>Role</label><input type="text" id="int-role" placeholder="e.g. Head of Finance"/></div></div>
+            <div class="irow s1" style="flex:1"><div class="igroup" style="flex:1;display:flex;flex-direction:column"><label>Raw Notes</label><textarea id="int-notes" style="flex:1;min-height:220px" placeholder="Paste your raw interview notes — shorthand, bullet points, stream of consciousness. The messier, the better."></textarea></div></div>
+            <button class="gen-btn" onclick="generateInterview()">⟡ Summarise for client</button>
+          </div></div>
+          <div class="pane"><div class="pane-hdr"><div class="pane-title">Candidate Summary</div></div>
+            <div class="out-placeholder" id="int-ph"><div class="out-placeholder-icon">⟡</div><div class="out-placeholder-text">Add your interview notes and the AI<br>will produce a polished summary.</div></div>
+            <div class="loading-wrap" id="int-load"><div class="loading-dots"><span></span><span></span><span></span></div></div>
+            <div class="out-content" id="int-out"><div class="out-text" id="int-out-text"></div><div class="out-actions"><button class="act-btn" onclick="copyOut('int-out-text')">Copy</button><button class="act-btn primary" onclick="toast('Added to client pack')">Add to Pack</button></div></div>
+          </div>
+        </div>
+      </div>
+      <!-- OUTREACH -->
+      <div class="module-panel" id="module-outreach">
+        <div class="module-hdr"><div><div class="module-title">Outreach Composer</div><div class="module-sub">Personalised candidate messages and sequences in your voice</div></div><div class="module-voice-badge"><div class="voice-dot"></div><span id="out-voice-label">Voice active</span></div></div>
+        <div class="two-pane">
+          <div class="pane"><div class="pane-hdr"><div class="pane-title">Message Details</div></div><div class="pane-body">
+            <div class="irow"><div class="igroup"><label>Candidate Name</label><input type="text" id="or-name" placeholder="e.g. Jamie Chen"/></div><div class="igroup"><label>Platform</label><select id="or-platform"><option>LinkedIn InMail</option><option>Email</option><option>SMS / WhatsApp</option></select></div></div>
+            <div class="irow s1"><div class="igroup"><label>Role You're Approaching About</label><input type="text" id="or-role" placeholder="e.g. Head of Finance, Auckland CBD"/></div></div>
+            <div class="irow s1"><div class="igroup"><label>Why This Candidate?</label><textarea id="or-why" placeholder="What caught your eye? Their background, an achievement, their company…"></textarea></div></div>
+            <div class="irow s1"><div class="igroup"><label>Key Hook / USP</label><textarea id="or-hook" placeholder="What makes this role genuinely interesting? Why pick up the phone?" rows="3"></textarea></div></div>
+            <div class="irow"><div class="igroup"><label>Sequence</label><select id="or-seq"><option>Single message</option><option>2-touch (initial + follow-up)</option><option>3-touch sequence</option></select></div><div class="igroup"><label>Tone Adjustment</label><select id="or-tone"><option>Use my default</option><option>More direct</option><option>Warmer</option><option>More concise</option></select></div></div>
+            <button class="gen-btn" onclick="generateOutreach()">→ Write outreach</button>
+          </div></div>
+          <div class="pane"><div class="pane-hdr"><div class="pane-title">Outreach Message(s)</div></div>
+            <div class="out-placeholder" id="or-ph"><div class="out-placeholder-icon">→</div><div class="out-placeholder-text">Fill in the candidate and role details<br>to generate your outreach.</div></div>
+            <div class="loading-wrap" id="or-load"><div class="loading-dots"><span></span><span></span><span></span></div></div>
+            <div class="out-content" id="or-out"><div class="out-text" id="or-out-text"></div><div class="out-actions"><button class="act-btn" onclick="copyOut('or-out-text')">Copy</button><button class="act-btn" onclick="generateOutreach()">Regenerate</button><button class="act-btn primary" onclick="toast('Saved')">Save</button></div></div>
+          </div>
+        </div>
+      </div>
+      <!-- BOOLEAN -->
+      <div class="module-panel" id="module-boolean">
+        <div class="module-hdr"><div><div class="module-title">Boolean Builder</div><div class="module-sub">Describe the role — get ready-to-use Boolean strings for every platform</div></div><div class="module-voice-badge"><div class="voice-dot"></div><span id="bool-voice-label">Voice active</span></div></div>
+        <div class="two-pane">
+          <div class="pane"><div class="pane-hdr"><div class="pane-title">Search Brief</div></div><div class="pane-body">
+            <div class="irow s1"><div class="igroup"><label>Role Title</label><input type="text" id="bool-role" placeholder="e.g. Senior Software Engineer"/></div></div>
+            <div class="irow s1"><div class="igroup"><label>Must-Have Skills</label><textarea id="bool-must" placeholder="Non-negotiables — skills, tools, qualifications, experience."></textarea></div></div>
+            <div class="irow s1"><div class="igroup"><label>Nice-to-Haves</label><textarea id="bool-nice" placeholder="Secondary skills that would strengthen a candidate." rows="3"></textarea></div></div>
+            <div class="irow"><div class="igroup"><label>Location</label><input type="text" id="bool-loc" placeholder="e.g. Auckland, NZ or Remote"/></div><div class="igroup"><label>Exclude</label><input type="text" id="bool-excl" placeholder="e.g. recruiters, students"/></div></div>
+            <div class="irow s1"><div class="igroup"><label>Platform</label><select id="bool-platform"><option>LinkedIn Recruiter</option><option>Seek</option><option>TradeMe Jobs</option><option>All platforms</option></select></div></div>
+            <button class="gen-btn" onclick="generateBoolean()">⌕ Build Boolean strings</button>
+          </div></div>
+          <div class="pane"><div class="pane-hdr"><div class="pane-title">Boolean Strings</div></div>
+            <div class="out-placeholder" id="bool-ph"><div class="out-placeholder-icon">⌕</div><div class="out-placeholder-text">Describe the ideal candidate and the AI<br>will generate optimised Boolean strings.</div></div>
+            <div class="loading-wrap" id="bool-load"><div class="loading-dots"><span></span><span></span><span></span></div></div>
+            <div class="out-content" id="bool-out"><div class="out-text" id="bool-out-text"></div><div class="out-actions"><button class="act-btn" onclick="copyOut('bool-out-text')">Copy All</button><button class="act-btn" onclick="generateBoolean()">Regenerate</button><button class="act-btn primary" onclick="toast('Strings saved')">Save</button></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast-el"></div>
+
+<script>
+const S={name:'',sector:'',geo:'',modules:[],styleProfile:'',extras:[],robotColor:'#3D5BFF',robotAccent:'#28C088',agentName:''};
+let currentPhase='name'; // name | sector | geo | modules | uploads | ready
+
+// ROBOT — light theme friendly
+function robotSVG(color,accent,built=true){
+  const stroke=built?color:'#4A5563';
+  const op=built?1:0.4;
+  return `
+  <defs>
+    <linearGradient id="bdy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3A4554"/><stop offset="100%" stop-color="#262E3A"/>
+    </linearGradient>
+    <filter id="rsh"><feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="${color}" flood-opacity="0.45"/></filter>
+  </defs>
+  <line x1="70" y1="28" x2="70" y2="13" stroke="${stroke}" stroke-width="2.5" stroke-linecap="round" opacity="${op}"/>
+  <circle cx="70" cy="9" r="5" fill="${built?color:'#4A5563'}" opacity="${op}"/>
+  <rect x="30" y="28" width="80" height="58" rx="10" fill="url(#bdy)" stroke="${stroke}" stroke-width="1.5" opacity="${op}" ${built?'filter="url(#rsh)"':''}/>
+  <rect x="42" y="44" width="20" height="13" rx="3" fill="${built?color:'#3A434F'}" opacity="${op}"/>
+  <rect x="78" y="44" width="20" height="13" rx="3" fill="${built?color:'#3A434F'}" opacity="${op}"/>
+  ${built?`<circle cx="52" cy="50.5" r="2.5" fill="#fff"/><circle cx="88" cy="50.5" r="2.5" fill="#fff"/>`:''}
+  <rect x="52" y="68" width="36" height="6" rx="3" fill="${built?accent:'#3A434F'}" opacity="${op}"/>
+  <rect x="61" y="86" width="18" height="9" rx="2" fill="url(#bdy)" stroke="${stroke}" stroke-width="1.5" opacity="${op}"/>
+  <rect x="22" y="95" width="96" height="54" rx="12" fill="url(#bdy)" stroke="${stroke}" stroke-width="1.5" opacity="${op}" ${built?'filter="url(#rsh)"':''}/>
+  <rect x="46" y="106" width="48" height="30" rx="5" fill="${built?'#1C222C':'#222A35'}" stroke="${stroke}" stroke-width="1.5" opacity="${op}"/>
+  <circle cx="59" cy="121" r="4.5" fill="${built?color:'#3A434F'}" opacity="${op}"/>
+  <circle cx="70" cy="121" r="4.5" fill="${built?accent:'#3A434F'}" opacity="${op}"/>
+  <circle cx="81" cy="121" r="4.5" fill="${built?color:'#3A434F'}" opacity="${op}"/>
+  <rect x="8" y="99" width="14" height="40" rx="5" fill="url(#bdy)" stroke="${stroke}" stroke-width="1.5" opacity="${op}"/>
+  <rect x="118" y="99" width="14" height="40" rx="5" fill="url(#bdy)" stroke="${stroke}" stroke-width="1.5" opacity="${op}"/>`;
+}
+
+const ROBOT_COLORS={'Technology':['#3D5BFF','#28C088'],'Finance & Banking':['#3D8BFF','#E0A93B'],'Healthcare':['#28C088','#3D5BFF'],'Engineering':['#FF7A4D','#E0A93B'],'Legal':['#9B6BFF','#FF5B9D'],'Property':['#E0A93B','#9B6BFF'],'Executive / Board':['#A6B0BE','#3D5BFF'],'Marketing':['#FF5B9D','#E0A93B'],'Supply Chain':['#3D8BFF','#28C088'],'Other':['#3D5BFF','#28C088']};
+const MODULE_LABELS={'job-advert':'Job Advert Writing','cv-parser':'CV Parsing & Anonymising','interview':'Interview Summarising','outreach':'Outreach Composing','boolean':'Boolean Building'};
+const MODULE_UPLOAD_ASK={
+  'job-advert':{noun:'job adverts',phrase:'write job adverts'},
+  'cv-parser':{noun:'parsed/anonymised CVs',phrase:'parse and anonymise CVs'},
+  'interview':{noun:'candidate write-ups',phrase:'do candidate write-ups'},
+  'outreach':{noun:'outreach messages',phrase:'write outreach for you'},
+  'boolean':{noun:'Boolean search strings',phrase:'build Boolean searches'}
+};
+
+function renderRobot(built=true){
+  document.getElementById('robot-svg').innerHTML=robotSVG(S.robotColor,S.robotAccent,built);
+}
+function pulseRobot(){
+  const svg=document.getElementById('robot-svg');
+  svg.style.transition='transform 0.5s cubic-bezier(0.34,1.56,0.64,1)';
+  svg.style.transform='scale(1.08)';
+  setTimeout(()=>svg.style.transform='scale(1)',350);
+}
+function markBuild(id){const el=document.getElementById(id);if(el)el.classList.add('done');}
+function updateMiniRobots(){
+  const c=robotSVG(S.robotColor,S.robotAccent,true);
+  ['header-robot','sidebar-robot'].forEach(id=>{const e=document.getElementById(id);if(e)e.innerHTML=c;});
+}
+
+// CHAT
+function addMsg(text,type='bot',delay=0){
+  return new Promise(res=>{
+    setTimeout(()=>{
+      const msgs=document.getElementById('chat-messages');
+      if(type==='bot'){
+        const t=document.createElement('div');t.className='msg bot';t.id='typing-msg';
+        t.innerHTML=`<div class="msg-avatar bot-avatar">◇</div><div class="msg-bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+        msgs.appendChild(t);msgs.scrollTop=msgs.scrollHeight;
+        setTimeout(()=>{
+          document.getElementById('typing-msg')?.remove();
+          const d=document.createElement('div');d.className='msg bot';
+          d.innerHTML=`<div class="msg-avatar bot-avatar">◇</div><div class="msg-bubble">${text}</div>`;
+          msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;res();
+        },850);
+      }else{
+        const d=document.createElement('div');d.className='msg user';
+        d.innerHTML=`<div class="msg-avatar user-avatar-msg">${(S.name||'U').slice(0,1).toUpperCase()}</div><div class="msg-bubble">${text}</div>`;
+        msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;res();
+      }
+    },delay);
+  });
+}
+function showQR(options,onSelect){
+  const qr=document.getElementById('quick-replies');qr.innerHTML='';
+  options.forEach(opt=>{
+    const b=document.createElement('button');b.className='qr-btn'+(opt.skip?' skip-qr':'')+(opt.primary?' primary-qr':'');
+    b.textContent=opt.label||opt;
+    b.onclick=()=>{qr.innerHTML='';onSelect(opt.value||opt,opt.label||opt);};
+    qr.appendChild(b);
+  });
+}
+function showMultiQR(options,minSelect,btnLabel,onConfirm){
+  const qr=document.getElementById('quick-replies');qr.innerHTML='';
+  const sel=new Set();
+  options.forEach(opt=>{
+    const b=document.createElement('button');b.className='qr-btn';b.textContent=opt.label;
+    b.onclick=()=>{const v=opt.value;if(sel.has(v)){sel.delete(v);b.classList.remove('selected');}else{sel.add(v);b.classList.add('selected');}cb.style.display=sel.size>=minSelect?'':'none';};
+    qr.appendChild(b);
+  });
+  const cb=document.createElement('button');cb.className='qr-btn primary-qr';cb.style.display='none';cb.textContent=btnLabel;
+  cb.onclick=()=>{qr.innerHTML='';onConfirm([...sel]);};
+  qr.appendChild(cb);
+}
+function showTextInput(ph,onSend){
+  const row=document.getElementById('text-input-row');row.style.display='flex';
+  const inp=document.getElementById('chat-text-input');inp.placeholder=ph;inp.value='';inp.focus();
+  inp.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();handleTextSend();}};
+  document.getElementById('send-btn').disabled=false;window._cb=onSend;
+}
+function hideTextInput(){document.getElementById('text-input-row').style.display='none';}
+function handleTextSend(){
+  const inp=document.getElementById('chat-text-input');const v=inp.value.trim();if(!v)return;
+  hideTextInput();if(window._cb){const cb=window._cb;window._cb=null;addMsg(v,'user').then(()=>cb(v));}
+}
+
+// UPLOAD (optional, skippable)
+const uploadedContent={};
+function showUploadZone(key,label,minFiles){
+  const area=document.getElementById('upload-area');area.style.display='block';
+  area.innerHTML=`
+    <div class="upload-block">
+      <div class="upload-zone" id="uz-${key}">
+        <input type="file" accept=".txt,.pdf,.md,.doc,.docx" multiple id="uf-${key}"/>
+        <div class="upload-zone-icon">📎</div>
+        <div class="upload-zone-text"><strong>Drop ${minFiles}+ ${label} here</strong><br>or click to browse · .txt, .pdf, .docx</div>
+        <div class="uploaded-files" id="uf-list-${key}"></div>
+      </div>
+      <div class="upload-actions">
+        <button class="qr-btn primary-qr" id="analyse-btn-${key}" style="display:none;flex:1;justify-content:center" onclick="runAnalysis('${key}','${label}')">✦ Analyse my style</button>
+        <button class="qr-btn skip-qr" style="flex:1;justify-content:center" onclick="skipUpload('${key}','${label}')">Skip for now →</button>
+      </div>
+    </div>`;
+  uploadedContent[key]=[];
+  document.getElementById(`uf-${key}`).onchange=async e=>{
+    for(const f of e.target.files){const text=await readFile(f);uploadedContent[key].push({name:f.name,text});addPill(`uf-list-${key}`,f.name,key);}
+    document.getElementById(`analyse-btn-${key}`).style.display=uploadedContent[key].length>=1?'':'none';
+  };
+}
+function readFile(f){return new Promise(r=>{const fr=new FileReader();fr.onload=e=>r(e.target.result||'');fr.readAsText(f);});}
+function addPill(listId,name,key){
+  const l=document.getElementById(listId);const p=document.createElement('div');p.className='file-pill';p.id=`pill-${name.replace(/\W/g,'_')}`;
+  p.innerHTML=`<span>${name}</span><span class="file-pill-remove" onclick="rmPill('${name}','${key}')">✕</span>`;l.appendChild(p);
+}
+function rmPill(name,key){
+  uploadedContent[key]=(uploadedContent[key]||[]).filter(f=>f.name!==name);
+  document.getElementById(`pill-${name.replace(/\W/g,'_')}`)?.remove();
+  document.getElementById(`analyse-btn-${key}`).style.display=(uploadedContent[key]||[]).length>=1?'':'none';
+}
+function skipUpload(key,label){
+  document.getElementById('upload-area').style.display='none';
+  addMsg(`Skip ${label.toLowerCase()} for now`,'user').then(()=>{
+    S.styleProfile+=`\n\n[${label}]: (using sensible defaults — sample to be added later)`;
+    nextUpload();
+  });
+}
+async function runAnalysis(key,label){
+  document.getElementById('upload-area').style.display='none';
+  const aa=document.getElementById('analysis-area');aa.style.display='block';
+  aa.innerHTML=`<div class="analysis-card"><div class="analysis-label">⟳ Analysing your ${label.toLowerCase()}…</div><div class="loading-dots-sm"><span></span><span></span><span></span></div></div>`;
+  const combined=(uploadedContent[key]||[]).map(f=>f.text).join('\n\n---\n\n').slice(0,4000);
+  let analysis='';
+  try{
+    if(DEMO_MODE){await new Promise(r=>setTimeout(r,900));analysis=`Your ${label.toLowerCase()} writing is direct and warm, with short punchy sentences and concrete detail over jargon. You favour an active voice and a confident, human tone. (Demo summary — connect the backend for real analysis.)`;}
+    else{
+      const r=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({module:'style-analysis',userMessage:`Sample type: ${label}.\n\n${combined}`,profile:{name:S.name,sector:S.sector,geo:S.geo,styleProfile:''}})});
+      const d=await r.json();if(d.error)throw new Error(d.error);analysis=d.text||'Style captured from your samples.';
+    }
+  }catch(e){analysis=`I've noted your ${label.toLowerCase()} style from the samples. (Live analysis needs the backend connected — in the meantime I'll mirror the patterns I detected.)`;}
+  S.styleProfile+=`\n\n[${label} style]: ${analysis}`;
+  aa.innerHTML=`<div class="analysis-card"><div class="analysis-label">✓ Voice profile — ${label}</div><div class="analysis-text">${analysis}</div><textarea class="edit-style-area" id="edit-${key}">${analysis}</textarea></div>`;
+  document.getElementById(`edit-${key}`).oninput=function(){S.styleProfile=S.styleProfile.replace(analysis,this.value);analysis=this.value;};
+  await addMsg(`Here's how I'd describe your <strong>${label.toLowerCase()}</strong> voice. Feel free to tweak it above — then let's continue.`,'bot');
+  showQR([{label:'Looks right — continue',value:'ok',primary:true}],()=>{aa.style.display='none';addMsg('Looks right','user').then(()=>nextUpload());});
+}
+
+// FLOW — discrete phases, re-callable for "go back"
+let uploadQueue=[],uploadIndex=0;
+
+function setPhase(p){
+  currentPhase=p;
+  // highlight current step in checklist
+  document.querySelectorAll('.build-step').forEach(s=>s.classList.remove('current'));
+  const map={name:'bs-name',sector:'bs-sector',geo:'bs-sector',modules:'bs-modules',uploads:'bs-style',ready:'bs-ready'};
+  const el=document.getElementById(map[p]);if(el)el.classList.add('current');
+  refreshChecklistClickable();
+}
+
+function refreshChecklistClickable(){
+  // any DONE step becomes clickable to jump back
+  document.querySelectorAll('.build-step').forEach(s=>{
+    if(s.classList.contains('done')&&s.dataset.step&&['name','sector','modules'].includes(s.dataset.step)){
+      s.classList.add('clickable');
+      s.onclick=()=>jumpToStep(s.dataset.step);
+    }else{
+      s.classList.remove('clickable');s.onclick=null;
+    }
+  });
+}
+
+function clearInputs(){
+  document.getElementById('quick-replies').innerHTML='';
+  hideTextInput();
+  document.getElementById('upload-area').style.display='none';
+  document.getElementById('analysis-area').style.display='none';
+}
+
+function jumpToStep(step){
+  clearInputs();
+  const labels={name:'identity',sector:'sector',modules:'modules'};
+  addMsg(`Let's revisit my ${labels[step]}.`,'user').then(()=>{
+    if(step==='name') askName(true);
+    else if(step==='sector') askSector(true);
+    else if(step==='modules') askModules(true);
+  });
+}
+
+async function startConversation(){
+  renderRobot(false);
+  document.getElementById('robot-status').textContent='Awaiting input';
+  document.getElementById('extra-block').style.display='block'; // free-form always available
+  await addMsg(`Hey! I'm <strong>AXIS</strong> — your recruitment AI. I'm going to build a personalised agent around the way <em>you</em> work.<br><br>You can use the buttons, or just talk to me freely at any point — and click any step on the left to go back and change it.<br><br>First up: <strong>what's your name?</strong>`,'bot',400);
+  askName();
+}
+
+function askName(isReturn){
+  setPhase('name');clearInputs();
+  if(isReturn) addMsg(`Sure — what name should I go by?`,'bot');
+  showTextInput('Your first name…',async name=>{
+    S.name=name;markBuild('bs-name');
+    document.getElementById('robot-name-tag').textContent=`${name}'s Agent`;
+    document.getElementById('robot-name-tag').classList.add('visible');
+    document.getElementById('robot-status').textContent='Initialising';
+    renderRobot(true);pulseRobot();refreshChecklistClickable();
+    if(!isReturn){ askSector(); }
+    else { await addMsg(`Updated — you're <strong>${name}</strong> now. Anything else, or pick up where we left off?`,'bot'); resumeAfterEdit(); }
+  });
+}
+
+function askSector(isReturn){
+  setPhase('sector');clearInputs();
+  addMsg(`${isReturn?'No problem. ':''}${S.name?'Which sector do you recruit in'+(isReturn?' now':'')+'?':'Which sector do you recruit in?'}`,'bot').then(()=>{
+    showQR(['Technology','Finance & Banking','Healthcare','Engineering','Legal','Property','Executive / Board','Marketing','Supply Chain','Other'],async sector=>{
+      S.sector=sector;addMsg(sector,'user');
+      const c=ROBOT_COLORS[sector]||['#3D5BFF','#28C088'];S.robotColor=c[0];S.robotAccent=c[1];
+      renderRobot(true);pulseRobot();
+      if(isReturn){ markBuild('bs-sector'); await addMsg(`Switched to <strong>${sector}</strong> — I've recalibrated. Carry on whenever.`,'bot'); resumeAfterEdit(); return; }
+      askGeo();
+    });
+  });
+}
+
+function askGeo(){
+  setPhase('geo');clearInputs();
+  addMsg(`Nice. And where are you based?`,'bot').then(()=>{
+    showTextInput('e.g. Auckland, NZ…',async geo=>{
+      S.geo=geo;markBuild('bs-sector');
+      document.getElementById('robot-status').textContent='Profile forming';refreshChecklistClickable();
+      askModules();
+    });
+  });
+}
+
+function askModules(isReturn){
+  setPhase('modules');clearInputs();
+  const intro=isReturn?`Let's reset your modules. `:`<strong>${S.name}</strong> · ${S.geo} · <strong>${S.sector}</strong>. Got it.<br><br>`;
+  addMsg(`${intro}Which modules should your agent run? Pick everything you want it to handle.`,'bot').then(()=>{
+    showMultiQR([
+      {label:'✦ Job Advert Writing',value:'job-advert'},
+      {label:'◈ CV Parsing & Anonymising',value:'cv-parser'},
+      {label:'⟡ Interview Summarising',value:'interview'},
+      {label:'→ Outreach Composing',value:'outreach'},
+      {label:'⌕ Boolean Building',value:'boolean'}
+    ],1,'Activate selected →',async modules=>{
+      S.modules=modules;markBuild('bs-modules');
+      addMsg(modules.map(m=>MODULE_LABELS[m]).join(', '),'user');
+      renderRobot(true);pulseRobot();refreshChecklistClickable();
+      document.getElementById('robot-status').textContent='Learning your voice';
+      if(isReturn){ await addMsg(`Modules updated. Ready to continue with your samples?`,'bot'); resumeAfterEdit(); return; }
+      // ── CENTRE-STAGE MOMENT ──
+      await robotCentreStage();
+      uploadQueue=modules.slice();uploadIndex=0;
+      setPhase('uploads');
+      nextUpload();
+    });
+  });
+}
+
+// resume helper after an edit jump — go to uploads if modules set, else move forward
+function resumeAfterEdit(){
+  if(S.modules.length){
+    showQR([{label:'Continue →',value:'go',primary:true}],()=>{
+      clearInputs();
+      if(currentPhase==='uploads'||uploadIndex>0){ nextUpload(); }
+      else { robotCentreStage().then(()=>{ uploadQueue=S.modules.slice();uploadIndex=0;setPhase('uploads');nextUpload(); }); }
+    });
+  } else {
+    askModules();
+  }
+}
+
+// ── CENTRE-STAGE ROBOT ──
+function robotCentreStage(){
+  return new Promise(async res=>{
+    const overlay=document.getElementById('stage-overlay');
+    document.getElementById('stage-robot-svg').innerHTML=robotSVG(S.robotColor,S.robotAccent,true);
+    overlay.classList.add('active');
+    const speech=document.getElementById('stage-speech');
+    speech.innerHTML='';
+    await new Promise(r=>setTimeout(r,700));
+    const line=`Okay <strong>${S.name}</strong> — to personalise my engine and run responses exactly the way you like them, I'm going to need some data from you.<br><br>Let's go through it one piece at a time.`;
+    // typewriter
+    await typeInto(speech,line);
+    await new Promise(r=>setTimeout(r,2100));
+    overlay.classList.remove('active');
+    await new Promise(r=>setTimeout(r,500));
+    res();
+  });
+}
+
+function typeInto(el,html){
+  return new Promise(res=>{
+    el.innerHTML='';
+    const cur=document.createElement('span');cur.className='cur';el.appendChild(cur);
+    let i=0;
+    function tick(){
+      if(i<html.length){
+        // skip over tags so they render whole
+        if(html[i]==='<'){const close=html.indexOf('>',i);el.innerHTML=html.slice(0,close+1);i=close+1;}
+        else{el.innerHTML=html.slice(0,i+1);i++;}
+        el.appendChild(cur);
+        setTimeout(tick,18);
+      }else{el.innerHTML=html;res();}
+    }
+    tick();
+  });
+}
+
+async function nextUpload(){
+  setPhase('uploads');
+  if(uploadIndex>=uploadQueue.length){markBuild('bs-style');await finishOnboarding();return;}
+  const key=uploadQueue[uploadIndex++];
+  const ask=MODULE_UPLOAD_ASK[key];const label=MODULE_LABELS[key];
+  await addMsg(`Since you want me to <strong>${ask.phrase}</strong>, upload <strong>3 previous ${ask.noun}</strong> you've done — I'll study them to get a feel for your style. <em>(Or skip for now.)</em>`,'bot');
+  showUploadZone(key,ask.noun,3);
+}
+async function finishOnboarding(){
+  setPhase('ready');
+  S.agentName=`${S.name}'s AXIS`;markBuild('bs-ready');
+  document.getElementById('robot-status').textContent='Ready to launch';
+  pulseRobot();
+  const extraNote=S.extras.length?`<br><br>I've also noted the extra context you gave me along the way.`:'';
+  await addMsg(`Your agent is built. <strong>${S.agentName}</strong> — tuned to your voice, your sector, and the way you work.${extraNote}<br><br>Ready when you are.`,'bot');
+  document.getElementById('quick-replies').innerHTML='';
+  document.getElementById('upload-area').style.display='none';
+  document.getElementById('analysis-area').style.display='none';
+  document.getElementById('extra-block').style.display='none';
+  document.getElementById('text-input-row').style.display='none';
+  const launchHtml=`<button class="launch-btn" onclick="doLaunch()">◇ Launch ${S.agentName}</button>`;
+  // keep extra block accessible above launch
+  document.getElementById('chat-input-area').innerHTML=launchHtml;
+}
+function doLaunch(){
+  const o=document.getElementById('launch-overlay');
+  document.getElementById('launch-robot-svg').innerHTML=robotSVG(S.robotColor,S.robotAccent,true);
+  o.classList.add('active');
+  const bar=document.getElementById('launch-bar');const txt=document.getElementById('launch-overlay-text');const sub=document.getElementById('launch-sub-text');
+  setTimeout(()=>bar.style.width='100%',100);
+  const steps=['Calibrating style profile…','Loading voice model…','Activating modules…','Finalising your agent…'];let si=0;
+  const iv=setInterval(()=>{si++;if(si<steps.length)sub.textContent=steps[si];},650);
+  setTimeout(()=>{clearInterval(iv);txt.textContent=`${S.agentName} — online`;sub.textContent='Workspace ready';
+    setTimeout(()=>{o.classList.remove('active');launchApp();},800);},2800);
+}
+function launchApp(){
+  document.getElementById('screen-onboarding').classList.remove('active');
+  document.getElementById('screen-app').classList.add('active');
+  document.getElementById('app-agent-name').textContent=S.agentName;
+  document.getElementById('app-agent-sub').textContent=`${S.sector} · ${S.geo}`;
+  document.getElementById('sidebar-agent-label').textContent=S.agentName;
+  ['job-advert','cv-parser','interview','outreach','boolean'].forEach(m=>{if(!S.modules.includes(m))document.getElementById(`nav-${m}`).style.display='none';});
+  if(S.modules.length){
+    const f=S.modules[0];
+    document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.module-panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById(`nav-${f}`).classList.add('active');
+    document.getElementById(`module-${f}`).classList.add('active');
+  }
+  updateMiniRobots();
+  const label=`${S.name}'s voice · ${S.sector}`;
+  ['ja','cv','int','out','bool'].forEach(p=>{const e=document.getElementById(`${p}-voice-label`);if(e)e.textContent=label;});
+}
+
+// ════════════════════════════════════════════════════════════════
+//  BACKEND CONNECTION
+//  All generation goes through YOUR backend (see /api/generate.js).
+//  The system prompts live server-side in /api/prompts.js — the
+//  browser only sends the module name, the user's profile, and the
+//  filled-in form text. No API key is ever in the browser.
+//
+//  For local testing without a backend, set DEMO_MODE = true to get
+//  canned sample output so you can click through the whole flow.
+// ════════════════════════════════════════════════════════════════
+const BACKEND_URL = '/api/generate';   // change to full URL if hosting front-end separately
+const DEMO_MODE = false;               // set true to demo with no backend
+
+async function callBackend(moduleKey, userMessage){
+  if(DEMO_MODE){
+    await new Promise(r=>setTimeout(r,900));
+    return demoOutput(moduleKey);
+  }
+  const r=await fetch(BACKEND_URL,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      module:moduleKey,
+      userMessage:userMessage,
+      profile:{name:S.name,sector:S.sector,geo:S.geo,styleProfile:S.styleProfile}
+    })
+  });
+  const d=await r.json();
+  if(d.error) throw new Error(d.error);
+  return d.text;
+}
+
+function demoOutput(moduleKey){
+  const samples={
+    'job-advert':'[DEMO] Head of Finance — Auckland (Hybrid)\n\nWe\'re partnering with a fast-scaling business that needs a genuine finance leader…\n\n(Turn off DEMO_MODE and connect your backend for live, voice-matched output.)',
+    'cv-parser':'[DEMO] Candidate Overview\nA commercially-minded finance leader with 12+ years across PE-backed SaaS…\n\n(Turn off DEMO_MODE for live output.)',
+    'interview':'[DEMO] First impression\nStrong, structured communicator who came prepared…\n\n(Turn off DEMO_MODE for live output.)',
+    'outreach':'[DEMO] Hi Jamie — I came across your work leading finance at…\n\n(Turn off DEMO_MODE for live output.)',
+    'boolean':'[DEMO] Primary string:\n("Head of Finance" OR "Finance Director") AND (SaaS OR "private equity")…\n\n(Turn off DEMO_MODE for live output.)'
+  };
+  return samples[moduleKey]||'[DEMO] Sample output.';
+}
+
+async function streamOut(moduleKey,prompt,ph,load,out,txt){
+  document.getElementById(ph).style.display='none';document.getElementById(load).style.display='flex';document.getElementById(out).style.display='none';
+  let text='';try{text=await callBackend(moduleKey,prompt);}catch(e){text=`⚠️ Couldn't reach the backend: ${e.message}\n\nCheck that /api/generate is deployed and ANTHROPIC_API_KEY is set — or set DEMO_MODE = true in the code to click through with sample output.`;}
+  document.getElementById(load).style.display='none';document.getElementById(out).style.display='flex';
+  const el=document.getElementById(txt);el.textContent='';const c=document.createElement('span');c.className='cur';el.appendChild(c);
+  let i=0;(function tick(){if(i<text.length){el.textContent=text.slice(0,i+5);el.appendChild(c);i+=5;setTimeout(tick,10);}else el.textContent=text;})();
+}
+async function generateJobAdvert(){
+  const t=document.getElementById('ja-title').value;if(!t){toast('Please enter a job title');return;}
+  const b=document.getElementById('ja-btn');b.disabled=true;document.getElementById('ja-btn-txt').textContent='Generating…';
+  await streamOut('job-advert',`Write a job advert for:
+Role: ${t}
+Location: ${document.getElementById('ja-location').value||'New Zealand'}
+Company: ${document.getElementById('ja-company').value||'Not specified'}
+Responsibilities: ${document.getElementById('ja-resp').value||'Not specified'}
+Must-haves: ${document.getElementById('ja-must').value||'Not specified'}
+Salary: ${document.getElementById('ja-salary').value||'Competitive'}
+Pattern: ${document.getElementById('ja-pattern').value}
+
+Complete advert: hook, overview, responsibilities, requirements, what's on offer. Sound like me.`,'ja-ph','ja-load','ja-out','ja-out-text');
+  b.disabled=false;document.getElementById('ja-btn-txt').textContent='✦ Generate in my voice';
+}
+async function generateCV(){
+  const raw=document.getElementById('cv-raw').value;if(!raw.trim()){toast('Please paste a CV');return;}
+  await streamOut('cv-parser',`Anonymise and restructure this CV into a client-ready profile in my voice.
+Target role: ${document.getElementById('cv-role').value||'Not specified'}
+Client sector: ${document.getElementById('cv-sector').value||'Not specified'}
+Remove identifying info (name, contact, employer names → "a leading [sector] business").
+Structure: Overview (2-3 sentences); Career highlights (3-4 with numbers); Experience (anonymised); Key strengths; Flags/talking points.
+CV:
+${raw.slice(0,2500)}`,'cv-ph','cv-load','cv-out','cv-out-text');
+}
+async function generateInterview(){
+  const n=document.getElementById('int-notes').value;if(!n.trim()){toast('Please add notes');return;}
+  await streamOut('interview',`Turn these raw interview notes into a polished client summary in my voice.
+Candidate: ${document.getElementById('int-name').value||'Candidate'}
+Role: ${document.getElementById('int-role').value||'Role'}
+Structure: First impression; Key strengths (3-4); Concerns/development areas; Motivation & fit; Recommendation.
+Notes:
+${n.slice(0,2500)}`,'int-ph','int-load','int-out','int-out-text');
+}
+async function generateOutreach(){
+  const role=document.getElementById('or-role').value;if(!role){toast('Please enter the role');return;}
+  const seq=document.getElementById('or-seq').value;
+  await streamOut('outreach',`Write a ${seq} recruiter outreach message to a candidate.
+Platform: ${document.getElementById('or-platform').value}
+Candidate: ${document.getElementById('or-name').value||'the candidate'}
+Role: ${role}
+Why them: ${document.getElementById('or-why').value||'Not specified'}
+Hook: ${document.getElementById('or-hook').value||'Excellent opportunity'}
+Tone: ${document.getElementById('or-tone').value}
+${seq!=='Single message'?'Label each touch separately.':''}
+Human, personalised, not spammy. My voice.`,'or-ph','or-load','or-out','or-out-text');
+}
+async function generateBoolean(){
+  const role=document.getElementById('bool-role').value;if(!role){toast('Please enter a role');return;}
+  const plat=document.getElementById('bool-platform').value;
+  await streamOut('boolean',`Generate optimised Boolean search strings.
+Role: ${role}
+Must-haves: ${document.getElementById('bool-must').value||'Not specified'}
+Nice-to-haves: ${document.getElementById('bool-nice').value||'Not specified'}
+Location: ${document.getElementById('bool-loc').value||'New Zealand'}
+Exclude: ${document.getElementById('bool-excl').value||'recruiters, students'}
+Platform: ${plat}
+Provide: 1) Primary string 2) Broader fallback 3) Title-only variations 4) Brief logic note. Ready to paste into ${plat}.`,'bool-ph','bool-load','bool-out','bool-out-text');
+}
+function showModule(id,btn){
+  document.querySelectorAll('.module-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`module-${id}`).classList.add('active');btn.classList.add('active');
+}
+function copyOut(id){navigator.clipboard.writeText(document.getElementById(id).textContent).then(()=>toast('Copied to clipboard'));}
+function toast(m){const t=document.getElementById('toast-el');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400);}
+
+// FREE-FORM EXTRA INPUT
+function toggleExtra(){
+  const w=document.getElementById('extra-input-wrap');
+  w.classList.toggle('open');
+  if(w.classList.contains('open')){document.getElementById('extra-input').focus();}
+}
+document.addEventListener('keydown',e=>{
+  if(e.target&&e.target.id==='extra-input'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();handleExtraSend();}
+});
+async function handleExtraSend(){
+  const inp=document.getElementById('extra-input');
+  const v=inp.value.trim();if(!v)return;
+  inp.value='';
+  document.getElementById('extra-input-wrap').classList.remove('open');
+  S.extras.push(v);
+  S.styleProfile+=`\n\n[Extra context from ${S.name||'recruiter'}]: ${v}`;
+  await addMsg(v,'user');
+  await addMsg(`Got it — I've folded that into your profile. ${pickAck()}`,'bot');
+}
+function pickAck(){
+  const a=['That helps me sound more like you.','Noted and applied.','That\'s exactly the kind of detail that makes a difference.','Locked in.','Good to know — it\'ll shape how I write for you.'];
+  return a[Math.floor(Math.random()*a.length)];
+}
+window.addEventListener('load',()=>startConversation());
+</script>
+</body>
+</html>
